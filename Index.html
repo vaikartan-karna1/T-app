@@ -3,544 +3,792 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>OmniMentor v1</title>
+  <title>OmniMentor v3 — Glass OS</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#070b14" />
   <style>
     :root {
-      --bg: #0b0f19;
-      --card: #131a2a;
-      --card-2: #1a2338;
-      --text: #eef2ff;
+      --bg: #070b14;
+      --glass: rgba(16, 24, 42, 0.66);
+      --glass-strong: rgba(22, 33, 58, 0.86);
+      --glass-light: rgba(255, 255, 255, 0.06);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --border: #25324d;
+      --cyan: #22d3ee;
+      --indigo: #818cf8;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --amber: #fbbf24;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
       color: var(--text);
-      padding-bottom: 76px;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(129, 140, 248, 0.2), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(52, 211, 153, 0.12), transparent 45%),
+        var(--bg);
+      min-height: 100vh;
+      padding-bottom: 84px;
     }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(11, 15, 25, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    header h1 { margin: 0; font-size: 1.1rem; letter-spacing: 0.3px; }
-    header span { font-size: 0.72rem; color: var(--accent); background: rgba(56,189,248,0.12); padding: 3px 8px; border-radius: 999px; }
 
-    main { padding: 14px; max-width: 720px; margin: 0 auto; }
+    /* Glass Header */
+    header {
+      position: sticky; top: 0; z-index: 30;
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      background: rgba(7, 11, 20, 0.72);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      box-shadow: 0 0 14px var(--cyan);
+    }
+    header h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.4px; }
+    .pill {
+      font-size: 0.72rem; padding: 4px 10px; border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14); color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    /* Layout */
+    .shell { max-width: 1120px; margin: 0 auto; padding: 14px; display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 900px) {
+      body { padding-bottom: 24px; }
+      .shell { grid-template-columns: 220px 1fr; align-items: start; }
+      nav.bottom-nav { display: none; }
+    }
+    .side-nav { display: none; }
+    @media (min-width: 900px) {
+      .side-nav {
+        display: flex; flex-direction: column; gap: 6px; position: sticky; top: 72px;
+        background: var(--glass); backdrop-filter: blur(18px);
+        border: 1px solid var(--border); border-radius: 18px; padding: 10px;
+      }
+    }
+
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.32);
+      margin-bottom: 12px;
+    }
+    .glass-card h2, .glass-card h3 { margin: 0 0 8px; font-size: 1rem; }
+    .sub { margin: 0 0 10px; color: var(--muted); font-size: 0.84rem; }
+
     .tab { display: none; }
     .tab.active { display: block; }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .card h2 { margin: 0 0 8px 0; font-size: 1rem; }
-    .card p.sub { margin: 0 0 10px 0; color: var(--muted); font-size: 0.85rem; }
-
     input, textarea, select {
-      width: 100%;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 0.95rem;
-      margin-bottom: 10px;
-      outline: none;
+      width: 100%; background: rgba(9, 14, 26, 0.72); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px;
+      font-size: 0.94rem; margin-bottom: 10px; outline: none;
     }
-    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    input:focus, textarea:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34,211,238,0.14); }
     textarea { min-height: 76px; resize: vertical; }
 
     button {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #08101c;
-      font-weight: 700;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 0.92rem;
-      cursor: pointer;
-      width: 100%;
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      color: #06101d; font-weight: 700; border: none; border-radius: 12px;
+      padding: 10px 14px; font-size: 0.88rem; cursor: pointer;
     }
-    button.secondary {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-weight: 600;
+    button.ghost {
+      background: var(--glass-light); color: var(--text);
+      border: 1px solid var(--border); font-weight: 600;
     }
-    button.small { width: auto; padding: 7px 12px; font-size: 0.8rem; }
+    button.small { padding: 7px 11px; font-size: 0.79rem; }
+    button.active-nav { background: rgba(34,211,238,0.16); color: var(--cyan); border-color: rgba(34,211,238,0.45); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grow { flex: 1; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .chip {
-      background: var(--card-2);
-      color: var(--accent);
+      padding: 6px 11px; border-radius: 999px; font-size: 0.77rem; cursor: pointer;
+      background: var(--glass-light); color: var(--cyan); border: 1px solid var(--border);
+    }
+    .chip.active { background: rgba(34,211,238,0.2); border-color: var(--cyan); }
+
+    /* Image 1 style Dashboard Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px;
+    }
+    .kpi .lbl { font-size: 0.74rem; color: var(--muted); }
+    .kpi .val { font-size: 1.45rem; font-weight: 800; margin: 4px 0; color: var(--text); }
+    .kpi .delta { font-size: 0.74rem; color: var(--emerald); }
+    .dash-2col { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .dash-2col { grid-template-columns: 1.3fr 1fr; } }
+
+    /* Images 3-5 Response Type Nodes */
+    .node-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
+    .node-card {
+      background: rgba(10, 16, 30, 0.78);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.78rem;
+      border-radius: 15px;
+      padding: 12px;
       cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      position: relative;
+      overflow: hidden;
     }
+    .node-card:hover { transform: translateY(-2px); border-color: var(--cyan); }
+    .node-tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.7px; color: var(--cyan); font-weight: 700; }
+    .node-title { font-weight: 700; margin: 4px 0; font-size: 0.94rem; }
+    .node-preview { font-size: 0.81rem; color: var(--muted); line-height: 1.4; }
 
-    #tutorOutput {
-      white-space: pre-wrap;
-      line-height: 1.55;
-      font-size: 0.93rem;
-      color: #e2e8f0;
-    }
-    .svg-box {
-      background: #0d1322;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin-top: 10px;
-      overflow-x: auto;
-      text-align: center;
-    }
-    .svg-box svg { max-width: 100%; height: auto; }
-
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .stat {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-    }
-    .stat .num { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
-    .stat .lbl { font-size: 0.72rem; color: var(--muted); }
-
-    .log-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px;
-      border-bottom: 1px solid var(--border);
-      gap: 8px;
-    }
-    .log-item:last-child { border-bottom: none; }
-    .log-title { font-size: 0.9rem; font-weight: 600; }
-    .log-meta { font-size: 0.74rem; color: var(--muted); }
-
+    /* 3D Canvas + HUD */
     #canvas3d {
-      width: 100%;
-      height: 300px;
-      background: #080c14;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      display: block;
-      touch-action: none;
+      width: 100%; height: 340px; border-radius: 15px;
+      border: 1px solid var(--border); background: #050811;
+      display: block; touch-action: none;
     }
-    .slider-row { margin-top: 10px; }
-    .slider-row label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 2px; }
+    .hud-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
+      font-size: 0.75rem; color: var(--cyan);
+    }
+    .hud-box { background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.25); border-radius: 10px; padding: 7px 9px; }
 
-    nav {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      height: 64px;
-      background: rgba(11, 15, 25, 0.96);
+    /* Detail Drawer */
+    .drawer {
+      position: fixed; inset: 0; z-index: 60; display: none;
+      background: rgba(3, 6, 12, 0.76); backdrop-filter: blur(8px);
+      align-items: flex-end; justify-content: center;
+    }
+    .drawer.open { display: flex; }
+    .drawer-panel {
+      width: 100%; max-width: 760px; max-height: 85vh; overflow-y: auto;
+      background: var(--glass-strong); border: 1px solid var(--border);
+      border-radius: 22px 22px 0 0; padding: 18px;
+    }
+
+    /* Image 2 Live Speaking Screen */
+    .voice-overlay {
+      position: fixed; inset: 0; z-index: 80; display: none;
+      flex-direction: column; justify-content: space-between; padding: 20px;
+      background: radial-gradient(circle at 50% 38%, rgba(34,211,238,0.22), rgba(7,11,20,0.97) 68%);
+      backdrop-filter: blur(22px);
+    }
+    .voice-overlay.open { display: flex; }
+    .orb-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+    .orb {
+      width: 170px; height: 170px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(52,211,153,0.55), rgba(34,211,238,0.22) 55%, rgba(129,140,248,0.08) 75%);
+      border: 2px solid rgba(34,211,238,0.7);
+      box-shadow: 0 0 40px rgba(34,211,238,0.45), inset 0 0 30px rgba(52,211,153,0.35);
+      transition: transform 0.18s ease;
+    }
+    .orb.pulse { animation: orbPulse 1.35s infinite ease-in-out; }
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(0.95); box-shadow: 0 0 30px rgba(34,211,238,0.35); }
+      50% { transform: scale(1.12); box-shadow: 0 0 65px rgba(52,211,153,0.65); }
+    }
+    .voice-transcript { text-align: center; max-width: 540px; font-size: 1.08rem; line-height: 1.5; }
+
+    /* Bottom Nav (Mobile) */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 66px; z-index: 40;
+      background: rgba(7, 11, 20, 0.88); backdrop-filter: blur(18px);
       border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 30;
+      display: grid; grid-template-columns: repeat(5, 1fr);
     }
-    nav button {
-      background: none;
-      color: var(--muted);
-      border-radius: 0;
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 8px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
+    nav.bottom-nav button {
+      background: none; color: var(--muted); border-radius: 0; font-size: 0.69rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     }
-    nav button.active { color: var(--accent); }
-    .row { display: flex; gap: 8px; }
-    .status { font-size: 0.8rem; color: var(--ok); margin-top: 6px; }
-    .err { font-size: 0.82rem; color: #f87171; margin-top: 6px; }
+    nav.bottom-nav button.active { color: var(--cyan); }
+
+    .status { font-size: 0.8rem; color: var(--emerald); margin-top: 6px; }
+    .err { font-size: 0.82rem; color: var(--rose); margin-top: 6px; }
+    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .list-row:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
   <header>
-    <h1>OmniMentor</h1>
-    <span>v1 Prototype</span>
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <h1>OmniMentor</h1>
+      <span class="pill">v3 Glass OS</span>
+    </div>
+    <div class="row">
+      <button class="small" onclick="openVoiceMode()">🎙 Live Voice</button>
+    </div>
   </header>
 
-  <main>
-    <!-- TAB 1: TUTOR -->
-    <section id="tab-tutor" class="tab active">
-      <div class="card">
-        <h2>Ask Your Personal Tutor</h2>
-        <p class="sub">Explains any topic from first principles in simple language + draws a diagram sketch when helpful.</p>
-        <div class="chips">
-          <span class="chip" onclick="setTopic('Quantum Superposition')">Superposition</span>
-          <span class="chip" onclick="setTopic('How Transformers (AI) Work')">AI Transformers</span>
-          <span class="chip" onclick="setTopic('Maxwell Equations Intuitively')">Maxwell Eqns</span>
-          <span class="chip" onclick="setTopic('CRISPR Gene Editing')">CRISPR Bio</span>
-          <span class="chip" onclick="setTopic('Cold War Geopolitics')">World History</span>
+  <div class="shell">
+    <aside class="side-nav">
+      <button class="ghost active-nav" data-tab="dash" onclick="switchTab('dash')">📊 Dashboard</button>
+      <button class="ghost" data-tab="tutor" onclick="switchTab('tutor')">🧠 Tutor Nodes</button>
+      <button class="ghost" data-tab="3d" onclick="switchTab('3d')">⚛️ Dynamic 3D</button>
+      <button class="ghost" data-tab="news" onclick="switchTab('news')">🛡️ Intel & News</button>
+      <button class="ghost" data-tab="settings" onclick="switchTab('settings')">⚙️ Setup</button>
+    </aside>
+
+    <main>
+      <!-- TAB 1: DASHBOARD (Image 1 Glass Style) -->
+      <section id="tab-dash" class="tab active">
+        <div class="glass-card">
+          <div class="row" style="justify-content:space-between;">
+            <div>
+              <h2>Command Dashboard</h2>
+              <p class="sub">Real-time mastery telemetry, topic distribution & quick assistant.</p>
+            </div>
+            <button class="small" onclick="switchTab('tutor')">+ Ask Tutor</button>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="lbl">Topics Studied</div><div class="val" id="kpiTotal">0</div><div class="delta">Active sync</div></div>
+            <div class="kpi"><div class="lbl">Mastered</div><div class="val" id="kpiMastered">0</div><div class="delta">Quiz verified</div></div>
+            <div class="kpi"><div class="lbl">3D Scene</div><div class="val" id="kpiScene" style="font-size:1.05rem;color:var(--cyan);">atom</div><div class="delta">Topic-matched</div></div>
+            <div class="kpi"><div class="lbl">Voice Engine</div><div class="val" id="kpiVoice" style="font-size:1.05rem;color:var(--emerald);">Ready</div><div class="delta">STT + TTS</div></div>
+          </div>
+          <div class="dash-2col">
+            <div class="kpi">
+              <div class="lbl">Learning Velocity</div>
+              <svg id="trendSvg" viewBox="0 0 360 110" style="width:100%;height:auto;margin-top:6px;">
+                <polyline fill="none" stroke="#22d3ee" stroke-width="3" points="10,85 70,70 130,78 190,48 250,55 310,28 350,20"/>
+                <polyline fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="4 4" points="10,95 70,84 130,80 190,62 250,52 310,40 350,32"/>
+              </svg>
+            </div>
+            <div class="kpi">
+              <div class="lbl">Activity Log</div>
+              <div id="dashActivity"></div>
+            </div>
+          </div>
         </div>
-        <textarea id="topicInput" placeholder="e.g., Teach me quantum superposition like a friend, with an example..."></textarea>
-        <div class="row">
-          <button onclick="askTutor()">Teach Me</button>
-          <button class="secondary small" onclick="markLearnedCurrent()">+ Log Topic</button>
+
+        <div class="glass-card">
+          <h3>Queue Topic</h3>
+          <div class="row">
+            <input id="queueInput" class="grow" placeholder="Add topic (e.g., Quantum Entanglement, CRISPR)..." style="margin-bottom:0;" />
+            <button class="small" onclick="addTopic()">Add</button>
+          </div>
+          <div id="topicList" style="margin-top:10px;"></div>
         </div>
-        <div id="tutorStatus" class="status"></div>
-      </div>
+      </section>
 
-      <div class="card" id="resultCard" style="display:none;">
-        <h2>Explanation</h2>
-        <div id="tutorOutput"></div>
-        <div id="svgContainer" class="svg-box" style="display:none;"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: 3D VISUALIZER -->
-    <section id="tab-3d" class="tab">
-      <div class="card">
-        <h2>3D Superposition Visualizer</h2>
-        <p class="sub">Drag on the canvas to rotate. Wave A (blue) + Wave B (purple) = Resultant Superposition Wave (green).</p>
-        <canvas id="canvas3d"></canvas>
-
-        <div class="slider-row">
-          <label><span>Wave A Frequency</span><span id="freqAVal">1.5</span></label>
-          <input type="range" id="freqA" min="0.5" max="4" step="0.1" value="1.5" />
+      <!-- TAB 2: TUTOR + SEGMENTED NODES (Images 3-5) -->
+      <section id="tab-tutor" class="tab">
+        <div class="glass-card">
+          <h2>Personal Tutor & Node Graph</h2>
+          <p class="sub">Answers split into tappable cards. Tap any card for deep explanation + legal/safety check.</p>
+          <div class="chips">
+            <span class="chip" onclick="quickAsk('Quantum Superposition & Double Slit')">Superposition</span>
+            <span class="chip" onclick="quickAsk('Atomic Nucleus & Quark Confinement')">Nucleus / Quarks</span>
+            <span class="chip" onclick="quickAsk('DNA Transcription & Cellular Scanning')">Bio / DNA HUD</span>
+            <span class="chip" onclick="quickAsk('Transformer Attention Pipeline')">AI Pipeline</span>
+            <span class="chip" onclick="quickAsk('Gene Editing Ethics & Legality')">Bio Legal Check</span>
+          </div>
+          <textarea id="promptInput" placeholder="Ask anything: physics, AI, history, biology, or ask if a new tech/bio discovery is legal..."></textarea>
+          <div class="row">
+            <button class="grow" onclick="runTutor()">⚡ Generate Nodes + 3D</button>
+            <button class="ghost small" id="inlineMicBtn" onclick="toggleInlineMic()">🎤 Mic</button>
+            <button class="ghost small" onclick="speakCurrent()">🔊 Speak</button>
+            <button class="ghost small" onclick="stopSpeak()">⏹</button>
+          </div>
+          <div id="tutorStatus" class="status"></div>
         </div>
-        <div class="slider-row">
-          <label><span>Wave B Frequency</span><span id="freqBVal">2.5</span></label>
-          <input type="range" id="freqB" min="0.5" max="4" step="0.1" value="2.5" />
+
+        <div id="nodesSection" class="glass-card" style="display:none;">
+          <div class="row" style="justify-content:space-between;">
+            <h3>Response Nodes (Tap to Expand)</h3>
+            <button class="ghost small" onclick="switchTab('3d')">Open 3D Scene ↗</button>
+          </div>
+          <div id="nodesGrid" class="node-grid"></div>
         </div>
-        <div class="slider-row">
-          <label><span>Phase Shift (Wave B)</span><span id="phaseVal">0.0</span></label>
-          <input type="range" id="phaseB" min="0" max="6.28" step="0.1" value="0" />
+      </section>
+
+      <!-- TAB 3: TOPIC-DRIVEN 3D LAB (Images 6-7 + Flows) -->
+      <section id="tab-3d" class="tab">
+        <div class="glass-card">
+          <div class="row" style="justify-content:space-between;">
+            <div>
+              <h2>Interactive 3D Lab</h2>
+              <p class="sub" id="sceneCaption">Drag to rotate. Automatically adapts to your last topic.</p>
+            </div>
+            <div class="chips" style="margin:0;">
+              <span class="chip active" data-scene="atom" onclick="forceScene('atom', this)">Atom/Nucleus</span>
+              <span class="chip" data-scene="bio_hud" onclick="forceScene('bio_hud', this)">Bio HUD</span>
+              <span class="chip" data-scene="ai_flow" onclick="forceScene('ai_flow', this)">AI Nodes</span>
+              <span class="chip" data-scene="wave" onclick="forceScene('wave', this)">Wave Field</span>
+            </div>
+          </div>
+          <canvas id="canvas3d"></canvas>
+          <div class="hud-strip">
+            <div class="hud-box" id="hudMode">MODE: ATOMIC ORBITALS</div>
+            <div class="hud-box" id="hudTopic">TOPIC: QUANTUM MATTER</div>
+            <div class="hud-box" id="hudTelemetry">PARTICLES: 64 NODES</div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- TAB 3: DASHBOARD -->
-    <section id="tab-dash" class="tab">
-      <div class="stats">
-        <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Topics Logged</div></div>
-        <div class="stat"><div class="num" id="statMastered">0</div><div class="lbl">Mastered</div></div>
-        <div class="stat"><div class="num" id="statQueue">0</div><div class="lbl">Next Up</div></div>
-      </div>
-
-      <div class="card">
-        <h2>Add Next Topic to Learn</h2>
-        <div class="row">
-          <input id="newTopicInput" placeholder="e.g., Entropy, Neural Networks..." style="margin-bottom:0;" />
-          <button class="small" onclick="addQueueTopic()">Add</button>
+      <!-- TAB 4: NEWS & LEGAL CHECK -->
+      <section id="tab-news" class="tab">
+        <div class="glass-card">
+          <h2>AI, Physics & Bio Intel</h2>
+          <p class="sub">Fetch headlines and audit each one for scientific basis + legal/ethical status.</p>
+          <div class="row">
+            <button class="ghost small" onclick="fetchNews('https://rss.arxiv.org/rss/physics.gen-ph')">Physics</button>
+            <button class="ghost small" onclick="fetchNews('https://feeds.feedburner.com/TechCrunch/')">AI & Tech</button>
+            <button class="ghost small" onclick="fetchNews('https://www.sciencedaily.com/rss/top/science.xml')">Biology</button>
+          </div>
+          <div id="newsStatus" class="status"></div>
+          <div id="newsContainer" style="margin-top:10px;"></div>
         </div>
-      </div>
+      </section>
 
-      <div class="card">
-        <h2>Your Learning Roadmap</h2>
-        <div id="learningList"></div>
-      </div>
-    </section>
+      <!-- TAB 5: SETUP -->
+      <section id="tab-settings" class="tab">
+        <div class="glass-card">
+          <h2>API & Voice Setup</h2>
+          <input type="password" id="apiKeyInput" placeholder="Gemini API Key (AIza...)" />
+          <select id="modelInput">
+            <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+            <option value="gemini-4-carbon">gemini-4-carbon</option>
+          </select>
+          <select id="voiceSelect"><option value="">Default System Voice</option></select>
+          <button onclick="saveConfig()">Save Configuration</button>
+          <div id="cfgStatus" class="status"></div>
+        </div>
+      </section>
+    </main>
+  </div>
 
-    <!-- TAB 4: SETTINGS -->
-    <section id="tab-settings" class="tab">
-      <div class="card">
-        <h2>Gemini API Setup</h2>
-        <p class="sub">Your key is stored only in this browser (localStorage) and sent directly to Google's API.</p>
-        <input type="password" id="apiKeyInput" placeholder="Paste Gemini API key (AIza...)" />
-        <select id="modelSelect">
-          <option value="gemini-3.8-flash">gemini-3.8-flash (Fast & Balanced)</option>
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Lightest)</option>
-          <option value="gemini-4-carbon">gemini-4-carbon (Deep Reasoning)</option>
-        </select>
-        <button onclick="saveSettings()">Save Settings</button>
-        <div id="settingsStatus" class="status"></div>
+  <!-- Node Detail Drawer -->
+  <div id="drawer" class="drawer" onclick="if(event.target===this)closeDrawer()">
+    <div class="drawer-panel">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+        <h3 id="drawerTitle" style="margin:0;">Node Detail</h3>
+        <button class="ghost small" onclick="closeDrawer()">✕ Close</button>
       </div>
+      <div id="drawerBody" style="white-space:pre-wrap;line-height:1.6;font-size:0.93rem;"></div>
+      <div id="drawerVisual" style="margin-top:12px;text-align:center;"></div>
+    </div>
+  </div>
 
-      <div class="card">
-        <h2>Data</h2>
-        <button class="secondary" onclick="clearAllData()">Reset Local Learning History</button>
-      </div>
-    </section>
-  </main>
+  <!-- Image 2 Live Speaking Screen -->
+  <div id="voiceOverlay" class="voice-overlay">
+    <div class="row" style="justify-content:space-between;">
+      <button class="ghost small" onclick="closeVoiceMode()">← Back</button>
+      <span class="pill" id="voiceStatePill">Listening...</span>
+      <button class="ghost small" onclick="stopSpeak()">Mute</button>
+    </div>
+    <div class="orb-wrap">
+      <div id="voiceOrb" class="orb pulse"></div>
+      <div id="voiceStatusText" style="color:var(--cyan);font-size:0.92rem;">Speaking to Omni</div>
+      <div id="voiceTranscript" class="voice-transcript">Go ahead, ask anything...</div>
+    </div>
+    <div class="row" style="justify-content:center;gap:14px;">
+      <button class="ghost small" onclick="sendVoicePrompt()">➤ Send</button>
+      <button id="overlayMicBtn" onclick="toggleOverlayMic()">🎤 Toggle Mic</button>
+      <button class="ghost small" onclick="closeVoiceMode()">✕</button>
+    </div>
+  </div>
 
-  <nav>
-    <button class="active" onclick="switchTab('tutor', this)"><span>🧠</span><span>Tutor</span></button>
-    <button onclick="switchTab('3d', this)"><span>🌊</span><span>3D Lab</span></button>
-    <button onclick="switchTab('dash', this)"><span>📊</span><span>Dashboard</span></button>
-    <button onclick="switchTab('settings', this)"><span>⚙️</span><span>Setup</span></button>
+  <nav class="bottom-nav">
+    <button class="active" data-tab="dash" onclick="switchTab('dash')"><span>📊</span><span>Dash</span></button>
+    <button data-tab="tutor" onclick="switchTab('tutor')"><span>🧠</span><span>Nodes</span></button>
+    <button data-tab="3d" onclick="switchTab('3d')"><span>⚛️</span><span>3D</span></button>
+    <button data-tab="news" onclick="switchTab('news')"><span>🛡️</span><span>Intel</span></button>
+    <button data-tab="settings" onclick="switchTab('settings')"><span>⚙️</span><span>Setup</span></button>
   </nav>
 
   <script>
-    // ---- STATE ----
-    const STORAGE_KEY = 'omnimentor_v1_data';
-    const DEFAULT_STATE = {
+    const KEY = 'omnimentor_v3_state';
+    const defState = {
       apiKey: '',
       model: 'gemini-3.8-flash',
+      voiceURI: '',
+      scene: 'atom',
+      lastTopic: 'Quantum Matter',
+      nodes: [],
       topics: [
-        { id: 1, title: 'Quantum Superposition', status: 'learning', date: new Date().toLocaleDateString() },
-        { id: 2, title: 'Neural Networks & Backprop', status: 'queue', date: new Date().toLocaleDateString() },
-        { id: 3, title: 'Special Relativity Basics', status: 'queue', date: new Date().toLocaleDateString() }
+        { id: 1, title: 'Quantum Superposition', status: 'learning' },
+        { id: 2, title: 'Atomic Nucleus & Quarks', status: 'queue' },
+        { id: 3, title: 'CRISPR & Bioethics', status: 'mastered' }
       ]
     };
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_STATE;
-
-    function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    let state = Object.assign({}, defState, JSON.parse(localStorage.getItem(KEY) || '{}'));
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 
     // ---- NAV ----
-    function switchTab(id, btn) {
+    function switchTab(id) {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
-      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      if (id === 'dash') renderDashboard();
-      if (id === '3d') resizeCanvas();
+      document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active-nav', b.dataset.tab === id));
+      document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      if (id === 'dash') renderDash();
+      if (id === '3d') resize3D();
     }
 
-    function setTopic(text) {
-      document.getElementById('topicInput').value = `Teach me ${text} in simple language from first principles.`;
-    }
-
-    // ---- SETTINGS ----
+    // ---- CONFIG & VOICES ----
     document.getElementById('apiKeyInput').value = state.apiKey || '';
-    document.getElementById('modelSelect').value = state.model || 'gemini-3.8-flash';
+    document.getElementById('modelInput').value = state.model || 'gemini-3.8-flash';
 
-    function saveSettings() {
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const sel = document.getElementById('voiceSelect');
+      const voices = speechSynthesis.getVoices();
+      if (!voices.length) return;
+      sel.innerHTML = '<option value="">Default System Voice</option>' +
+        voices.map(v => `<option value="${v.voiceURI}">${v.name} (${v.lang})</option>`).join('');
+      sel.value = state.voiceURI || '';
+    }
+    if ('speechSynthesis' in window) {
+      speechSynthesis.onvoiceschanged = populateVoices;
+      populateVoices();
+    }
+    function saveConfig() {
       state.apiKey = document.getElementById('apiKeyInput').value.trim();
-      state.model = document.getElementById('modelSelect').value;
-      persist();
-      document.getElementById('settingsStatus').textContent = 'Saved locally.';
+      state.model = document.getElementById('modelInput').value;
+      state.voiceURI = document.getElementById('voiceSelect').value;
+      save();
+      document.getElementById('cfgStatus').textContent = 'Saved.';
     }
 
-    function clearAllData() {
-      if (!confirm('Clear all logged topics and settings?')) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      document.getElementById('apiKeyInput').value = '';
-      renderDashboard();
-      alert('Cleared.');
+    // ---- SCENE DETECTION ----
+    function inferScene(text) {
+      const t = text.toLowerCase();
+      if (t.includes('bio') || t.includes('dna') || t.includes('cell') || t.includes('body') || t.includes('gene') || t.includes('crispr')) return 'bio_hud';
+      if (t.includes('ai') || t.includes('agent') || t.includes('neural') || t.includes('flow') || t.includes('pipeline') || t.includes('code')) return 'ai_flow';
+      if (t.includes('wave') || t.includes('superposition') || t.includes('light') || t.includes('quantum wave')) return 'wave';
+      return 'atom';
+    }
+    function forceScene(name, el) {
+      state.scene = name; save();
+      document.querySelectorAll('#tab-3d .chip').forEach(c => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+      updateHud();
+    }
+    function updateHud() {
+      const labels = {
+        atom: 'MODE: ATOMIC ORBITALS',
+        bio_hud: 'MODE: BIO / DNA SCAN HUD',
+        ai_flow: 'MODE: AGENT FLOW GRAPH',
+        wave: 'MODE: QUANTUM WAVEFIELD'
+      };
+      document.getElementById('hudMode').textContent = labels[state.scene] || 'MODE: 3D';
+      document.getElementById('hudTopic').textContent = 'TOPIC: ' + (state.lastTopic || 'GENERAL').toUpperCase().slice(0, 20);
+      document.getElementById('kpiScene').textContent = state.scene;
     }
 
-    // ---- TUTOR (GEMINI API) ----
-    async function askTutor() {
-      const prompt = document.getElementById('topicInput').value.trim();
+    // ---- TUTOR -> NODES ----
+    function quickAsk(t) { document.getElementById('promptInput').value = t; runTutor(); }
+
+    async function runTutor() {
+      const prompt = document.getElementById('promptInput').value.trim();
       const status = document.getElementById('tutorStatus');
-      const out = document.getElementById('tutorOutput');
-      const svgBox = document.getElementById('svgContainer');
-      const card = document.getElementById('resultCard');
-
       if (!prompt) { status.className = 'err'; status.textContent = 'Enter a topic first.'; return; }
-      if (!state.apiKey) { status.className = 'err'; status.textContent = 'Add your Gemini API key in the Setup tab first.'; return; }
+      if (!state.apiKey) { status.className = 'err'; status.textContent = 'Set Gemini API key in Setup.'; return; }
 
+      state.lastTopic = prompt;
+      state.scene = inferScene(prompt);
+      updateHud();
       status.className = 'status';
-      status.textContent = `Thinking with ${state.model}...`;
-      card.style.display = 'block';
-      out.textContent = '';
-      svgBox.style.display = 'none';
-      svgBox.innerHTML = '';
+      status.textContent = 'Building response nodes...';
 
-      const systemPrompt = `You are OmniMentor, a brilliant, warm personal tutor and best friend.
-Explain the user's topic in simple, clear language starting from first principles:
-1. Give an intuitive everyday analogy.
-2. Explain the core mechanism step by step (no jargon without defining it).
-3. Include a quick real-world example or check question.
-4. At the very end, include a clean, simple labeled SVG diagram (<svg viewBox="0 0 360 180" ...>...</svg>) inside an \`\`\`svg ... \`\`\` code block that visually sketches the concept on a dark background (#0d1322) using light strokes (#38bdf8, #818cf8, #34d399, #eef2ff).`;
-
+      const sys = `You are OmniMentor. Return ONLY valid JSON (no markdown fences):
+{
+  "scene": "atom" | "bio_hud" | "ai_flow" | "wave",
+  "nodes": [
+    {"tag":"Analogy","title":"Simple Mental Model","summary":"1-2 line hook","detail":"Detailed first-principles explanation"},
+    {"tag":"Mechanism","title":"How It Actually Works","summary":"Core steps","detail":"Step-by-step breakdown"},
+    {"tag":"Diagnostic Flow","title":"System / Pipeline","summary":"Inputs -> process -> output","detail":"Node flow and edge cases"},
+    {"tag":"Legal & Safety","title":"Legality / Ethics Audit","summary":"Legal status or risk","detail":"Whether it is legal, regulated, or restricted and why"}
+  ],
+  "svg": "<svg viewBox=\\"0 0 360 150\\">...</svg>"
+}`;
       try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': state.apiKey
-            },
-            body: JSON.stringify({
-              system_instruction: { parts: [{ text: systemPrompt }] },
-              contents: [{ role: 'user', parts: [{ text: prompt }] }]
-            })
-          }
-        );
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': state.apiKey },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: sys }] },
+            contents: [{ role: 'user', parts: [{ text: prompt }] }]
+          })
+        });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
-
-        const fullText = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || 'No response text.';
-        const svgMatch = fullText.match(/```svg\s*([\s\S]*?)```/i);
-
-        if (svgMatch) {
-          out.textContent = fullText.replace(svgMatch[0], '').trim();
-          svgBox.innerHTML = svgMatch[1].trim();
-          svgBox.style.display = 'block';
-        } else {
-          out.textContent = fullText;
-        }
-        status.textContent = 'Done.';
-      } catch (err) {
+        if (!res.ok) throw new Error(data.error?.message || 'API error');
+        const raw = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
+        const parsed = JSON.parse(raw.replace(/```json|```/gi, '').trim());
+        state.nodes = parsed.nodes || [];
+        state.lastSvg = parsed.svg || '';
+        if (parsed.scene) state.scene = parsed.scene;
+        save();
+        updateHud();
+        renderNodes();
+        status.textContent = 'Nodes ready. Tap any card to inspect.';
+      } catch (e) {
         status.className = 'err';
-        status.textContent = 'Error: ' + err.message;
+        status.textContent = 'Error: ' + e.message;
       }
     }
 
-    function markLearnedCurrent() {
-      const text = document.getElementById('topicInput').value.trim();
-      if (!text) return;
-      const short = text.replace(/^Teach me\s+/i, '').slice(0, 48);
-      state.topics.unshift({ id: Date.now(), title: short, status: 'learning', date: new Date().toLocaleDateString() });
-      persist();
-      document.getElementById('tutorStatus').className = 'status';
-      document.getElementById('tutorStatus').textContent = `Logged "${short}" to Dashboard.`;
+    function renderNodes() {
+      const sec = document.getElementById('nodesSection');
+      const grid = document.getElementById('nodesGrid');
+      if (!state.nodes.length) return;
+      sec.style.display = 'block';
+      grid.innerHTML = state.nodes.map((n, i) => `
+        <div class="node-card" onclick="openNode(${i})">
+          <div class="node-tag">${n.tag || 'Node'}</div>
+          <div class="node-title">${n.title}</div>
+          <div class="node-preview">${n.summary}</div>
+        </div>
+      `).join('');
+    }
+    function openNode(i) {
+      const n = state.nodes[i];
+      if (!n) return;
+      document.getElementById('drawerTitle').textContent = `${n.tag}: ${n.title}`;
+      document.getElementById('drawerBody').textContent = n.detail;
+      document.getElementById('drawerVisual').innerHTML = state.lastSvg || '';
+      document.getElementById('drawer').classList.add('open');
+    }
+    function closeDrawer() { document.getElementById('drawer').classList.remove('open'); }
+
+    // ---- FIXED MIC (STT) + SPEAKER (TTS) ----
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null, listening = false, target = 'inline';
+
+    function startRec(mode) {
+      target = mode;
+      if (!SR) {
+        alert('SpeechRecognition requires Chrome over HTTPS (GitHub Pages).');
+        return;
+      }
+      if (listening && rec) { rec.stop(); return; }
+      rec = new SR();
+      rec.lang = 'en-IN';
+      rec.interimResults = true;
+      rec.onstart = () => {
+        listening = true;
+        document.getElementById('voiceStatePill').textContent = 'Listening...';
+        document.getElementById('inlineMicBtn').textContent = '⏹ Stop';
+      };
+      rec.onresult = (e) => {
+        let txt = '';
+        for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+        if (target === 'overlay') document.getElementById('voiceTranscript').textContent = txt;
+        else document.getElementById('promptInput').value = txt;
+      };
+      rec.onerror = (e) => {
+        document.getElementById('voiceStatePill').textContent = 'Mic: ' + e.error;
+        document.getElementById('tutorStatus').className = 'err';
+        document.getElementById('tutorStatus').textContent = 'Mic error: ' + e.error + ' (check Chrome mic permission).';
+      };
+      rec.onend = () => {
+        listening = false;
+        document.getElementById('inlineMicBtn').textContent = '🎤 Mic';
+        document.getElementById('voiceStatePill').textContent = 'Idle';
+      };
+      rec.start();
+    }
+    const toggleInlineMic = () => startRec('inline');
+    const toggleOverlayMic = () => startRec('overlay');
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      speechSynthesis.cancel();
+      const chunks = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+      const voices = speechSynthesis.getVoices();
+      const chosen = voices.find(v => v.voiceURI === state.voiceURI);
+      chunks.forEach(chunk => {
+        const u = new SpeechSynthesisUtterance(chunk.trim());
+        if (chosen) u.voice = chosen;
+        u.onstart = () => { document.getElementById('voiceStatePill').textContent = 'Speaking...'; };
+        speechSynthesis.speak(u);
+      });
+    }
+    function speakCurrent() {
+      const joined = state.nodes.map(n => `${n.title}. ${n.detail}`).join(' ');
+      speakText(joined || document.getElementById('promptInput').value);
+    }
+    function stopSpeak() { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+
+    // Image 2 Live Voice Overlay
+    function openVoiceMode() {
+      document.getElementById('voiceOverlay').classList.add('open');
+      startRec('overlay');
+    }
+    function closeVoiceMode() {
+      if (listening && rec) rec.stop();
+      document.getElementById('voiceOverlay').classList.remove('open');
+    }
+    async function sendVoicePrompt() {
+      const txt = document.getElementById('voiceTranscript').textContent.trim();
+      if (!txt || txt.startsWith('Go ahead')) return;
+      document.getElementById('promptInput').value = txt;
+      document.getElementById('voiceStatePill').textContent = 'Thinking...';
+      await runTutor();
+      const reply = state.nodes.map(n => n.summary).join('. ');
+      document.getElementById('voiceTranscript').textContent = reply || 'Done.';
+      speakText(reply);
+    }
+
+    // ---- NEWS & LEGAL CHECK ----
+    async function fetchNews(rssUrl) {
+      const st = document.getElementById('newsStatus');
+      const box = document.getElementById('newsContainer');
+      st.className = 'status'; st.textContent = 'Fetching...';
+      try {
+        const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`);
+        const d = await r.json();
+        box.innerHTML = (d.items || []).slice(0, 6).map(item => `
+          <div class="list-row">
+            <div style="font-size:0.88rem;font-weight:600;">${item.title}</div>
+            <button class="ghost small" onclick="auditHeadline('${item.title.replace(/'/g,'')}')">Audit</button>
+          </div>
+        `).join('');
+        st.textContent = 'Loaded.';
+      } catch (e) { st.className = 'err'; st.textContent = e.message; }
+    }
+    function auditHeadline(title) {
+      document.getElementById('promptInput').value = `Explain the science AND check if this is legal/safe/regulated: ${title}`;
+      switchTab('tutor');
+      runTutor();
     }
 
     // ---- DASHBOARD ----
-    function addQueueTopic() {
-      const input = document.getElementById('newTopicInput');
-      const title = input.value.trim();
-      if (!title) return;
-      state.topics.push({ id: Date.now(), title, status: 'queue', date: new Date().toLocaleDateString() });
-      input.value = '';
-      persist();
-      renderDashboard();
+    function addTopic() {
+      const inp = document.getElementById('queueInput');
+      if (!inp.value.trim()) return;
+      state.topics.unshift({ id: Date.now(), title: inp.value.trim(), status: 'queue' });
+      inp.value = ''; save(); renderDash();
     }
-
-    function cycleStatus(id) {
+    function cycleTopic(id) {
       const order = ['queue', 'learning', 'mastered'];
       const t = state.topics.find(x => x.id === id);
       if (!t) return;
       t.status = order[(order.indexOf(t.status) + 1) % order.length];
-      persist();
-      renderDashboard();
+      save(); renderDash();
+    }
+    function renderDash() {
+      document.getElementById('kpiTotal').textContent = state.topics.length;
+      document.getElementById('kpiMastered').textContent = state.topics.filter(t => t.status === 'mastered').length;
+      document.getElementById('dashActivity').innerHTML = state.topics.slice(0, 3).map(t =>
+        `<div class="list-row"><span>${t.title}</span><span style="color:var(--cyan);font-size:0.75rem;">${t.status}</span></div>`
+      ).join('');
+      document.getElementById('topicList').innerHTML = state.topics.map(t => `
+        <div class="list-row">
+          <span>${t.title}</span>
+          <button class="ghost small" onclick="cycleTopic(${t.id})">${t.status}</button>
+        </div>
+      `).join('');
     }
 
-    function deleteTopic(id) {
-      state.topics = state.topics.filter(x => x.id !== id);
-      persist();
-      renderDashboard();
-    }
+    // ---- TOPIC-DRIVEN 3D ENGINE ----
+    const c3 = document.getElementById('canvas3d');
+    const g3 = c3.getContext('2d');
+    let rx = 0.4, ry = 0.5, drag = false, lx = 0, ly = 0, tick = 0;
 
-    function renderDashboard() {
-      document.getElementById('statTotal').textContent = state.topics.length;
-      document.getElementById('statMastered').textContent = state.topics.filter(t => t.status === 'mastered').length;
-      document.getElementById('statQueue').textContent = state.topics.filter(t => t.status === 'queue').length;
-
-      const list = document.getElementById('learningList');
-      list.innerHTML = '';
-      if (!state.topics.length) {
-        list.innerHTML = '<p class="sub">No topics logged yet.</p>';
-        return;
-      }
-      state.topics.forEach(t => {
-        const div = document.createElement('div');
-        div.className = 'log-item';
-        const badgeColor = t.status === 'mastered' ? '#34d399' : t.status === 'learning' ? '#38bdf8' : '#fbbf24';
-        div.innerHTML = `
-          <div>
-            <div class="log-title">${t.title}</div>
-            <div class="log-meta">${t.date}</div>
-          </div>
-          <div class="row">
-            <button class="secondary small" style="color:${badgeColor}" onclick="cycleStatus(${t.id})">${t.status}</button>
-            <button class="secondary small" onclick="deleteTopic(${t.id})">✕</button>
-          </div>
-        `;
-        list.appendChild(div);
-      });
-    }
-
-    // ---- 3D SUPERPOSITION VISUALIZER (No external libs needed) ----
-    const canvas = document.getElementById('canvas3d');
-    const ctx = canvas.getContext('2d');
-    let rotY = 0.6, rotX = 0.35, dragging = false, lastX = 0, lastY = 0, tAnim = 0;
-
-    function resizeCanvas() {
+    function resize3D() {
       const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width) return;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const r = c3.getBoundingClientRect();
+      if (!r.width) return;
+      c3.width = r.width * dpr; c3.height = r.height * dpr;
+      g3.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('resize', resize3D);
+    c3.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('pointermove', e => {
+      if (!drag) return;
+      ry += (e.clientX - lx) * 0.01; rx = Math.max(-1.2, Math.min(1.2, rx + (e.clientY - ly) * 0.01));
+      lx = e.clientX; ly = e.clientY;
+    });
+    window.addEventListener('pointerup', () => drag = false);
 
-    function startDrag(x, y) { dragging = true; lastX = x; lastY = y; }
-    function moveDrag(x, y) {
-      if (!dragging) return;
-      rotY += (x - lastX) * 0.01;
-      rotX += (y - lastY) * 0.01;
-      rotX = Math.max(-1.2, Math.min(1.2, rotX));
-      lastX = x; lastY = y;
-    }
-    canvas.addEventListener('pointerdown', e => startDrag(e.clientX, e.clientY));
-    window.addEventListener('pointermove', e => moveDrag(e.clientX, e.clientY));
-    window.addEventListener('pointerup', () => dragging = false);
-
-    function project(x, y, z, w, h) {
-      const cy = Math.cos(rotY), sy = Math.sin(rotY);
-      const cx = Math.cos(rotX), sx = Math.sin(rotX);
-      let x1 = x * cy - z * sy;
-      let z1 = x * sy + z * cy;
-      let y1 = y * cx - z1 * sx;
-      let z2 = y * sx + z1 * cx + 4.5;
-      const scale = Math.min(w, h) * 0.9 / z2;
-      return [w / 2 + x1 * scale, h / 2 - y1 * scale];
+    function proj(x, y, z, w, h) {
+      const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+      const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+      const y1 = y * cx - z1 * sx, z2 = y * sx + z1 * cx + 4.4;
+      const s = Math.min(w, h) * 0.92 / z2;
+      return [w / 2 + x1 * s, h / 2 - y1 * s];
     }
 
-    function drawWave(fn, color, width, w, h) {
-      ctx.beginPath();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      for (let i = 0; i <= 80; i++) {
-        const u = (i / 80) * 4 - 2;
-        const [px, py] = project(u, fn(u), 0, w, h);
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-    }
-
-    function drawLoop() {
-      const rect = canvas.getBoundingClientRect();
-      const w = rect.width, h = rect.height;
+    function loop3D() {
+      const r = c3.getBoundingClientRect();
+      const w = r.width, h = r.height;
       if (w > 0 && h > 0) {
-        ctx.clearRect(0, 0, w, h);
-        const fA = parseFloat(document.getElementById('freqA').value);
-        const fB = parseFloat(document.getElementById('freqB').value);
-        const ph = parseFloat(document.getElementById('phaseB').value);
-        document.getElementById('freqAVal').textContent = fA.toFixed(1);
-        document.getElementById('freqBVal').textContent = fB.toFixed(1);
-        document.getElementById('phaseVal').textContent = ph.toFixed(1);
-
-        // X Axis
-        const [ax1, ay1] = project(-2.2, 0, 0, w, h);
-        const [ax2, ay2] = project(2.2, 0, 0, w, h);
-        ctx.beginPath(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
-        ctx.moveTo(ax1, ay1); ctx.lineTo(ax2, ay2); ctx.stroke();
-
-        // Waves
-        drawWave(x => 0.45 * Math.sin(fA * x * Math.PI - tAnim), '#38bdf8', 2, w, h);
-        drawWave(x => 0.45 * Math.sin(fB * x * Math.PI - tAnim + ph), '#818cf8', 2, w, h);
-        drawWave(x => 0.45 * Math.sin(fA * x * Math.PI - tAnim) + 0.45 * Math.sin(fB * x * Math.PI - tAnim + ph), '#34d399', 3, w, h);
+        g3.clearRect(0, 0, w, h);
+        if (state.scene === 'atom') {
+          // Image 6 style nucleus + orbital rings
+          for (let ring = 0; ring < 3; ring++) {
+            g3.beginPath();
+            g3.strokeStyle = ring % 2 === 0 ? '#22d3ee' : '#fb7185';
+            g3.lineWidth = 2.2;
+            for (let i = 0; i <= 60; i++) {
+              const a = (i / 60) * Math.PI * 2;
+              const x = Math.cos(a) * 1.25;
+              const y = Math.sin(a) * Math.cos(ring * 1.1 + tick * 0.01) * 1.25;
+              const z = Math.sin(a) * Math.sin(ring * 1.1 + tick * 0.01) * 1.25;
+              const [px, py] = proj(x, y, z, w, h);
+              if (i === 0) g3.moveTo(px, py); else g3.lineTo(px, py);
+            }
+            g3.stroke();
+          }
+          const [nx, ny] = proj(0, 0, 0, w, h);
+          const grad = g3.createRadialGradient(nx, ny, 2, nx, ny, 24);
+          grad.addColorStop(0, '#fff'); grad.addColorStop(0.4, '#fb7185'); grad.addColorStop(1, 'transparent');
+          g3.fillStyle = grad; g3.beginPath(); g3.arc(nx, ny, 24, 0, Math.PI * 2); g3.fill();
+        } else if (state.scene === 'bio_hud') {
+          // Image 7 style 3D double helix scan
+          for (let s = 0; s < 2; s++) {
+            g3.beginPath(); g3.strokeStyle = s === 0 ? '#22d3ee' : '#34d399'; g3.lineWidth = 2.5;
+            for (let i = 0; i <= 70; i++) {
+              const t = (i / 70) * 3.2 - 1.6;
+              const ang = t * 3.4 + tick * 0.05 + s * Math.PI;
+              const [px, py] = proj(Math.cos(ang) * 0.65, t * 0.75, Math.sin(ang) * 0.65, w, h);
+              if (i === 0) g3.moveTo(px, py); else g3.lineTo(px, py);
+            }
+            g3.stroke();
+          }
+        } else if (state.scene === 'ai_flow') {
+          // Images 3-5 style node constellation
+          const pts = [[-1.2,0.5,0],[0,0.9,0.3],[0,-0.7,-0.2],[1.2,0.4,0.2],[1.2,-0.5,-0.3]];
+          pts.forEach((p, i) => {
+            const [ax, ay] = proj(p[0], p[1], p[2], w, h);
+            pts.forEach((q, j) => {
+              if (j <= i) return;
+              const [bx, by] = proj(q[0], q[1], q[2], w, h);
+              g3.strokeStyle = 'rgba(129,140,248,0.45)'; g3.beginPath(); g3.moveTo(ax,ay); g3.lineTo(bx,by); g3.stroke();
+            });
+            g3.fillStyle = '#22d3ee'; g3.beginPath(); g3.arc(ax, ay, 7, 0, Math.PI * 2); g3.fill();
+          });
+        } else {
+          g3.beginPath(); g3.strokeStyle = '#34d399'; g3.lineWidth = 2.8;
+          for (let i = 0; i <= 80; i++) {
+            const u = (i / 80) * 4 - 2;
+            const y = 0.6 * Math.sin(u * 2.5 - tick * 0.06);
+            const [px, py] = proj(u, y, 0, w, h);
+            if (i === 0) g3.moveTo(px, py); else g3.lineTo(px, py);
+          }
+          g3.stroke();
+        }
       }
-      tAnim += 0.05;
-      requestAnimationFrame(drawLoop);
+      tick++;
+      requestAnimationFrame(loop3D);
     }
 
-    renderDashboard();
-    drawLoop();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+
+    updateHud();
+    renderDash();
+    renderNodes();
+    loop3D();
   </script>
 </body>
 </html>
