@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OmniMentor v1</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --card-2: #1a2338;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --border: #25324d;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 76px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { margin: 0; font-size: 1.1rem; letter-spacing: 0.3px; }
+    header span { font-size: 0.72rem; color: var(--accent); background: rgba(56,189,248,0.12); padding: 3px 8px; border-radius: 999px; }
+
+    main { padding: 14px; max-width: 720px; margin: 0 auto; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 { margin: 0 0 8px 0; font-size: 1rem; }
+    .card p.sub { margin: 0 0 10px 0; color: var(--muted); font-size: 0.85rem; }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 76px; resize: vertical; }
+
+    button {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #08101c;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      width: 100%;
+    }
+    button.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    button.small { width: auto; padding: 7px 12px; font-size: 0.8rem; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      background: var(--card-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    #tutorOutput {
+      white-space: pre-wrap;
+      line-height: 1.55;
+      font-size: 0.93rem;
+      color: #e2e8f0;
+    }
+    .svg-box {
+      background: #0d1322;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 10px;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .svg-box svg { max-width: 100%; height: auto; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat .num { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+    .stat .lbl { font-size: 0.72rem; color: var(--muted); }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-title { font-size: 0.9rem; font-weight: 600; }
+    .log-meta { font-size: 0.74rem; color: var(--muted); }
+
+    #canvas3d {
+      width: 100%;
+      height: 300px;
+      background: #080c14;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: block;
+      touch-action: none;
+    }
+    .slider-row { margin-top: 10px; }
+    .slider-row label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 2px; }
+
+    nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 64px;
+      background: rgba(11, 15, 25, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+    nav button {
+      background: none;
+      color: var(--muted);
+      border-radius: 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    nav button.active { color: var(--accent); }
+    .row { display: flex; gap: 8px; }
+    .status { font-size: 0.8rem; color: var(--ok); margin-top: 6px; }
+    .err { font-size: 0.82rem; color: #f87171; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>OmniMentor</h1>
+    <span>v1 Prototype</span>
+  </header>
+
+  <main>
+    <!-- TAB 1: TUTOR -->
+    <section id="tab-tutor" class="tab active">
+      <div class="card">
+        <h2>Ask Your Personal Tutor</h2>
+        <p class="sub">Explains any topic from first principles in simple language + draws a diagram sketch when helpful.</p>
+        <div class="chips">
+          <span class="chip" onclick="setTopic('Quantum Superposition')">Superposition</span>
+          <span class="chip" onclick="setTopic('How Transformers (AI) Work')">AI Transformers</span>
+          <span class="chip" onclick="setTopic('Maxwell Equations Intuitively')">Maxwell Eqns</span>
+          <span class="chip" onclick="setTopic('CRISPR Gene Editing')">CRISPR Bio</span>
+          <span class="chip" onclick="setTopic('Cold War Geopolitics')">World History</span>
+        </div>
+        <textarea id="topicInput" placeholder="e.g., Teach me quantum superposition like a friend, with an example..."></textarea>
+        <div class="row">
+          <button onclick="askTutor()">Teach Me</button>
+          <button class="secondary small" onclick="markLearnedCurrent()">+ Log Topic</button>
+        </div>
+        <div id="tutorStatus" class="status"></div>
+      </div>
+
+      <div class="card" id="resultCard" style="display:none;">
+        <h2>Explanation</h2>
+        <div id="tutorOutput"></div>
+        <div id="svgContainer" class="svg-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 3D VISUALIZER -->
+    <section id="tab-3d" class="tab">
+      <div class="card">
+        <h2>3D Superposition Visualizer</h2>
+        <p class="sub">Drag on the canvas to rotate. Wave A (blue) + Wave B (purple) = Resultant Superposition Wave (green).</p>
+        <canvas id="canvas3d"></canvas>
+
+        <div class="slider-row">
+          <label><span>Wave A Frequency</span><span id="freqAVal">1.5</span></label>
+          <input type="range" id="freqA" min="0.5" max="4" step="0.1" value="1.5" />
+        </div>
+        <div class="slider-row">
+          <label><span>Wave B Frequency</span><span id="freqBVal">2.5</span></label>
+          <input type="range" id="freqB" min="0.5" max="4" step="0.1" value="2.5" />
+        </div>
+        <div class="slider-row">
+          <label><span>Phase Shift (Wave B)</span><span id="phaseVal">0.0</span></label>
+          <input type="range" id="phaseB" min="0" max="6.28" step="0.1" value="0" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DASHBOARD -->
+    <section id="tab-dash" class="tab">
+      <div class="stats">
+        <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Topics Logged</div></div>
+        <div class="stat"><div class="num" id="statMastered">0</div><div class="lbl">Mastered</div></div>
+        <div class="stat"><div class="num" id="statQueue">0</div><div class="lbl">Next Up</div></div>
+      </div>
+
+      <div class="card">
+        <h2>Add Next Topic to Learn</h2>
+        <div class="row">
+          <input id="newTopicInput" placeholder="e.g., Entropy, Neural Networks..." style="margin-bottom:0;" />
+          <button class="small" onclick="addQueueTopic()">Add</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Your Learning Roadmap</h2>
+        <div id="learningList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="tab">
+      <div class="card">
+        <h2>Gemini API Setup</h2>
+        <p class="sub">Your key is stored only in this browser (localStorage) and sent directly to Google's API.</p>
+        <input type="password" id="apiKeyInput" placeholder="Paste Gemini API key (AIza...)" />
+        <select id="modelSelect">
+          <option value="gemini-3.8-flash">gemini-3.8-flash (Fast & Balanced)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Lightest)</option>
+          <option value="gemini-4-carbon">gemini-4-carbon (Deep Reasoning)</option>
+        </select>
+        <button onclick="saveSettings()">Save Settings</button>
+        <div id="settingsStatus" class="status"></div>
+      </div>
+
+      <div class="card">
+        <h2>Data</h2>
+        <button class="secondary" onclick="clearAllData()">Reset Local Learning History</button>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" onclick="switchTab('tutor', this)"><span>🧠</span><span>Tutor</span></button>
+    <button onclick="switchTab('3d', this)"><span>🌊</span><span>3D Lab</span></button>
+    <button onclick="switchTab('dash', this)"><span>📊</span><span>Dashboard</span></button>
+    <button onclick="switchTab('settings', this)"><span>⚙️</span><span>Setup</span></button>
+  </nav>
+
+  <script>
+    // ---- STATE ----
+    const STORAGE_KEY = 'omnimentor_v1_data';
+    const DEFAULT_STATE = {
+      apiKey: '',
+      model: 'gemini-3.8-flash',
+      topics: [
+        { id: 1, title: 'Quantum Superposition', status: 'learning', date: new Date().toLocaleDateString() },
+        { id: 2, title: 'Neural Networks & Backprop', status: 'queue', date: new Date().toLocaleDateString() },
+        { id: 3, title: 'Special Relativity Basics', status: 'queue', date: new Date().toLocaleDateString() }
+      ]
+    };
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_STATE;
+
+    function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    // ---- NAV ----
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (id === 'dash') renderDashboard();
+      if (id === '3d') resizeCanvas();
+    }
+
+    function setTopic(text) {
+      document.getElementById('topicInput').value = `Teach me ${text} in simple language from first principles.`;
+    }
+
+    // ---- SETTINGS ----
+    document.getElementById('apiKeyInput').value = state.apiKey || '';
+    document.getElementById('modelSelect').value = state.model || 'gemini-3.8-flash';
+
+    function saveSettings() {
+      state.apiKey = document.getElementById('apiKeyInput').value.trim();
+      state.model = document.getElementById('modelSelect').value;
+      persist();
+      document.getElementById('settingsStatus').textContent = 'Saved locally.';
+    }
+
+    function clearAllData() {
+      if (!confirm('Clear all logged topics and settings?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      document.getElementById('apiKeyInput').value = '';
+      renderDashboard();
+      alert('Cleared.');
+    }
+
+    // ---- TUTOR (GEMINI API) ----
+    async function askTutor() {
+      const prompt = document.getElementById('topicInput').value.trim();
+      const status = document.getElementById('tutorStatus');
+      const out = document.getElementById('tutorOutput');
+      const svgBox = document.getElementById('svgContainer');
+      const card = document.getElementById('resultCard');
+
+      if (!prompt) { status.className = 'err'; status.textContent = 'Enter a topic first.'; return; }
+      if (!state.apiKey) { status.className = 'err'; status.textContent = 'Add your Gemini API key in the Setup tab first.'; return; }
+
+      status.className = 'status';
+      status.textContent = `Thinking with ${state.model}...`;
+      card.style.display = 'block';
+      out.textContent = '';
+      svgBox.style.display = 'none';
+      svgBox.innerHTML = '';
+
+      const systemPrompt = `You are OmniMentor, a brilliant, warm personal tutor and best friend.
+Explain the user's topic in simple, clear language starting from first principles:
+1. Give an intuitive everyday analogy.
+2. Explain the core mechanism step by step (no jargon without defining it).
+3. Include a quick real-world example or check question.
+4. At the very end, include a clean, simple labeled SVG diagram (<svg viewBox="0 0 360 180" ...>...</svg>) inside an \`\`\`svg ... \`\`\` code block that visually sketches the concept on a dark background (#0d1322) using light strokes (#38bdf8, #818cf8, #34d399, #eef2ff).`;
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': state.apiKey
+            },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: 'user', parts: [{ text: prompt }] }]
+            })
+          }
+        );
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+
+        const fullText = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || 'No response text.';
+        const svgMatch = fullText.match(/```svg\s*([\s\S]*?)```/i);
+
+        if (svgMatch) {
+          out.textContent = fullText.replace(svgMatch[0], '').trim();
+          svgBox.innerHTML = svgMatch[1].trim();
+          svgBox.style.display = 'block';
+        } else {
+          out.textContent = fullText;
+        }
+        status.textContent = 'Done.';
+      } catch (err) {
+        status.className = 'err';
+        status.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    function markLearnedCurrent() {
+      const text = document.getElementById('topicInput').value.trim();
+      if (!text) return;
+      const short = text.replace(/^Teach me\s+/i, '').slice(0, 48);
+      state.topics.unshift({ id: Date.now(), title: short, status: 'learning', date: new Date().toLocaleDateString() });
+      persist();
+      document.getElementById('tutorStatus').className = 'status';
+      document.getElementById('tutorStatus').textContent = `Logged "${short}" to Dashboard.`;
+    }
+
+    // ---- DASHBOARD ----
+    function addQueueTopic() {
+      const input = document.getElementById('newTopicInput');
+      const title = input.value.trim();
+      if (!title) return;
+      state.topics.push({ id: Date.now(), title, status: 'queue', date: new Date().toLocaleDateString() });
+      input.value = '';
+      persist();
+      renderDashboard();
+    }
+
+    function cycleStatus(id) {
+      const order = ['queue', 'learning', 'mastered'];
+      const t = state.topics.find(x => x.id === id);
+      if (!t) return;
+      t.status = order[(order.indexOf(t.status) + 1) % order.length];
+      persist();
+      renderDashboard();
+    }
+
+    function deleteTopic(id) {
+      state.topics = state.topics.filter(x => x.id !== id);
+      persist();
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      document.getElementById('statTotal').textContent = state.topics.length;
+      document.getElementById('statMastered').textContent = state.topics.filter(t => t.status === 'mastered').length;
+      document.getElementById('statQueue').textContent = state.topics.filter(t => t.status === 'queue').length;
+
+      const list = document.getElementById('learningList');
+      list.innerHTML = '';
+      if (!state.topics.length) {
+        list.innerHTML = '<p class="sub">No topics logged yet.</p>';
+        return;
+      }
+      state.topics.forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        const badgeColor = t.status === 'mastered' ? '#34d399' : t.status === 'learning' ? '#38bdf8' : '#fbbf24';
+        div.innerHTML = `
+          <div>
+            <div class="log-title">${t.title}</div>
+            <div class="log-meta">${t.date}</div>
+          </div>
+          <div class="row">
+            <button class="secondary small" style="color:${badgeColor}" onclick="cycleStatus(${t.id})">${t.status}</button>
+            <button class="secondary small" onclick="deleteTopic(${t.id})">✕</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    // ---- 3D SUPERPOSITION VISUALIZER (No external libs needed) ----
+    const canvas = document.getElementById('canvas3d');
+    const ctx = canvas.getContext('2d');
+    let rotY = 0.6, rotX = 0.35, dragging = false, lastX = 0, lastY = 0, tAnim = 0;
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function startDrag(x, y) { dragging = true; lastX = x; lastY = y; }
+    function moveDrag(x, y) {
+      if (!dragging) return;
+      rotY += (x - lastX) * 0.01;
+      rotX += (y - lastY) * 0.01;
+      rotX = Math.max(-1.2, Math.min(1.2, rotX));
+      lastX = x; lastY = y;
+    }
+    canvas.addEventListener('pointerdown', e => startDrag(e.clientX, e.clientY));
+    window.addEventListener('pointermove', e => moveDrag(e.clientX, e.clientY));
+    window.addEventListener('pointerup', () => dragging = false);
+
+    function project(x, y, z, w, h) {
+      const cy = Math.cos(rotY), sy = Math.sin(rotY);
+      const cx = Math.cos(rotX), sx = Math.sin(rotX);
+      let x1 = x * cy - z * sy;
+      let z1 = x * sy + z * cy;
+      let y1 = y * cx - z1 * sx;
+      let z2 = y * sx + z1 * cx + 4.5;
+      const scale = Math.min(w, h) * 0.9 / z2;
+      return [w / 2 + x1 * scale, h / 2 - y1 * scale];
+    }
+
+    function drawWave(fn, color, width, w, h) {
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      for (let i = 0; i <= 80; i++) {
+        const u = (i / 80) * 4 - 2;
+        const [px, py] = project(u, fn(u), 0, w, h);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    function drawLoop() {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width, h = rect.height;
+      if (w > 0 && h > 0) {
+        ctx.clearRect(0, 0, w, h);
+        const fA = parseFloat(document.getElementById('freqA').value);
+        const fB = parseFloat(document.getElementById('freqB').value);
+        const ph = parseFloat(document.getElementById('phaseB').value);
+        document.getElementById('freqAVal').textContent = fA.toFixed(1);
+        document.getElementById('freqBVal').textContent = fB.toFixed(1);
+        document.getElementById('phaseVal').textContent = ph.toFixed(1);
+
+        // X Axis
+        const [ax1, ay1] = project(-2.2, 0, 0, w, h);
+        const [ax2, ay2] = project(2.2, 0, 0, w, h);
+        ctx.beginPath(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+        ctx.moveTo(ax1, ay1); ctx.lineTo(ax2, ay2); ctx.stroke();
+
+        // Waves
+        drawWave(x => 0.45 * Math.sin(fA * x * Math.PI - tAnim), '#38bdf8', 2, w, h);
+        drawWave(x => 0.45 * Math.sin(fB * x * Math.PI - tAnim + ph), '#818cf8', 2, w, h);
+        drawWave(x => 0.45 * Math.sin(fA * x * Math.PI - tAnim) + 0.45 * Math.sin(fB * x * Math.PI - tAnim + ph), '#34d399', 3, w, h);
+      }
+      tAnim += 0.05;
+      requestAnimationFrame(drawLoop);
+    }
+
+    renderDashboard();
+    drawLoop();
+  </script>
+</body>
+</html>
